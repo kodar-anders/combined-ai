@@ -7,6 +7,17 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 
 ## [Unreleased]
 
+### Added
+
+- Pricing for `gpt-6.3-astra`, `gemini-4-neon` and `gemini-helium`.
+
+### Changed
+
+- `gpt-5.6-sol` price is now the standard $5/$30 (cache $0.50; long context $10/$45, cache $1.00).
+  The $4/$20 promo ended 2026-11-30.
+- Pricing comments refreshed: `o3` shut down 2026-12-11 and `gemini-4-argon` 2026-12-15 (rows kept
+  for cost calc). `PRICING_VERIFIED_ON` is now 2026-12-18.
+
 ## [2.1.4] - 2026-11-18
 
 ### Added

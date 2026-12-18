@@ -14,7 +14,7 @@
  * without waiting for a release. See {@link PRICING_VERIFIED_ON} for when these
  * numbers were last checked.
  *
- * Prices verified 2026-11-18 against:
+ * Prices verified 2026-12-18 against:
  * - Anthropic: https://platform.claude.com/docs/en/about-claude/pricing
  * - OpenAI:    https://developers.openai.com/api/docs/pricing
  * - Google:    https://aistudio.google.com/docs/pricing (ai.google.dev redirects here)
@@ -92,7 +92,7 @@ export type CostOptions = {
  * The date the {@link MODELS} prices were last verified, as an ISO `YYYY-MM-DD`
  * string. Exposed so callers can reason about staleness programmatically.
  */
-export const PRICING_VERIFIED_ON = "2026-11-18";
+export const PRICING_VERIFIED_ON = "2026-12-18";
 
 /**
  * The built-in pricing table — the most commonly used models across the three
@@ -224,7 +224,19 @@ const MODELS: Record<string, ModelPricing> = {
       cachedInputPerMTok: 2,
     },
   },
-  // gpt-6.2-astra/-sol are the newest. gpt-6.2-sol is the default: same price as
+  // gpt-6.3-astra (same price as gpt-6.2-astra) is the newest flagship.
+  "gpt-6.3-astra": {
+    inputPerMTok: 8,
+    outputPerMTok: 40,
+    cachedInputPerMTok: 0.4,
+    highTier: {
+      aboveInputTokens: 272_000,
+      inputPerMTok: 16,
+      outputPerMTok: 60,
+      cachedInputPerMTok: 0.8,
+    },
+  },
+  // gpt-6.2-astra/-sol: gpt-6.2-sol is the default: same price as
   // gpt-6.1-sol. Its page rejects `reasoning_effort: "none"` and states no
   // Chat Completions tool-calling rule (unverified).
   "gpt-6.2-astra": {
@@ -299,17 +311,17 @@ const MODELS: Record<string, ModelPricing> = {
     },
   },
   // The 5.6 family (GA 2026-07-09) is tiered Sol/Terra/Luna — no mini/nano this
-  // generation. Prices are the post-2026-08-22 cut. Sol's is promotional ("until
-  // November 30, 2026") with no post-promo rate published — carried as published.
+  // generation. Prices are the post-2026-08-22 cut. Sol's promo ($4/$20) ended
+  // 2026-11-30; the page now lists the standard $5/$30.
   "gpt-5.6-sol": {
-    inputPerMTok: 4,
-    outputPerMTok: 20,
-    cachedInputPerMTok: 0.4,
+    inputPerMTok: 5,
+    outputPerMTok: 30,
+    cachedInputPerMTok: 0.5,
     highTier: {
       aboveInputTokens: 272_000,
-      inputPerMTok: 8,
-      outputPerMTok: 30,
-      cachedInputPerMTok: 0.8,
+      inputPerMTok: 10,
+      outputPerMTok: 45,
+      cachedInputPerMTok: 1,
     },
   },
   "gpt-5.6-terra": {
@@ -391,7 +403,7 @@ const MODELS: Record<string, ModelPricing> = {
     outputPerMTok: 1.6,
     cachedInputPerMTok: 0.1,
   },
-  // o3 shuts down 2026-12-11 (→ gpt-6.1-sol); kept for cost calc.
+  // o3 shut down 2026-12-11 (→ gpt-6.2-sol); kept for cost calc of usage logs.
   o3: { inputPerMTok: 2, outputPerMTok: 8, cachedInputPerMTok: 0.5 },
   // Google (Gemini). Cache read = 0.1× input (tiered for the Pro models). The
   // published rates are the text/image/video ones; audio input bills higher on the
@@ -399,11 +411,20 @@ const MODELS: Record<string, ModelPricing> = {
   // gemini-4-argon (GA 2026-10-13) is the flagship. Google publishes an intro rate
   // ($2/$10, cache $0.10) through 2026-11-30 and this standard rate from 2026-12-01
   // — carried for the same reason as the Flash promo below. gemini-4-carbon
-  // (2026-11-10) has the identical intro/standard schedule.
+  // (2026-11-10) has the identical standard rate. gemini-4-argon shut down
+  // 2026-12-15 and now auto-routes to carbon (same price); kept for cost calc.
+  // From 2027-01-12 Google bills Gemini 4 cache writes at 1.25× input and
+  // defaults to a 5-minute TTL with a 0.05× read rate (opt-out available) — not
+  // modelled; re-check these cached rates then.
   "gemini-4-carbon": {
     inputPerMTok: 4,
     outputPerMTok: 20,
     cachedInputPerMTok: 0.2,
+  },
+  "gemini-4-neon": {
+    inputPerMTok: 3,
+    outputPerMTok: 15,
+    cachedInputPerMTok: 0.15,
   },
   "gemini-4-argon": {
     inputPerMTok: 4,
@@ -413,6 +434,11 @@ const MODELS: Record<string, ModelPricing> = {
   // gemini-4-hydrogen (Stable, 2026-11) is the default: flat $1.50/$7.50, no promo,
   // implicit caching only.
   "gemini-4-hydrogen": {
+    inputPerMTok: 1.5,
+    outputPerMTok: 7.5,
+    cachedInputPerMTok: 0.075,
+  },
+  "gemini-helium": {
     inputPerMTok: 1.5,
     outputPerMTok: 7.5,
     cachedInputPerMTok: 0.075,
@@ -455,7 +481,7 @@ const MODELS: Record<string, ModelPricing> = {
     cachedInputPerMTok: 0.025,
   },
   // The 2.5 generation is superseded by 3.x/4.x. gemini-2.5-pro and -flash shut
-  // down 2026-12-01 (requests then auto-route to gemini-3.8-flash and
+  // down 2026-12-01 (requests now auto-route to gemini-3.8-flash and
   // gemini-3.5-flash-lite, billed at their rates); gemini-2.5-flash-lite is "not
   // deprecated". Kept for cost calc of usage logs.
   "gemini-2.5-pro": {
